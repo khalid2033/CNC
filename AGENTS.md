@@ -6,6 +6,13 @@
 - **CAM Software:** RDWorks (`R2000` DXF, millimeter units `$INSUNITS=4`, `$MEASUREMENT=1`)
 - **Parametric Materials & Fasteners:** `config/materials.json` (MDF 3/4/6/8 mm, Plywood 3/4/6 mm, M3–M6 fasteners — calibrate `kerf_mm` and `actual_thickness_mm` before production cuts).
 
+## Multi-Machine Session Handoff Protocol (MANDATORY)
+- **First Request Check:** On the **first user request of every new conversation**, run:
+  `powershell -ExecutionPolicy Bypass -File scripts\check_machine_handoff.ps1 -AutoPull`
+  - If output starts with `STATUS=SAME_MACHINE_OK`: this machine is already synced and up to date — proceed directly with the user's request without mentioning sync/handoff.
+  - If output starts with `STATUS=NEW_MACHINE_BOOTSTRAP_REQUIRED`, `STATUS=HANDOFF_REQUIRED`, or `STATUS=PULL_BLOCKED_BY_LOCAL_CHANGES`: begin your first response with a concise summary (in the user's language) showing **what changed since the last machine session** and the **exact PowerShell commands/steps needed on this machine** (running safe catch-up steps or guiding full/minimal bootstrap as appropriate). Once handled, acknowledge this machine via `.\scripts\check_machine_handoff.ps1 -Ack` (keep un-acked if full machine bootstrap is still pending).
+- **Always Push via Sync Script:** When pushing changes to GitHub, ALWAYS use `.\scripts\sync.ps1 push -Message "..."` so `config/sync_state.json`, `SYNC_STATUS.md`, and `README.md` are automatically updated for other machines.
+
 ## Local Environment Paths
 - **Environment Manifest:** `config/environment.json`
 - **Python Virtual Environment (3.12):** `.venv\Scripts\python.exe`
@@ -18,13 +25,14 @@
 - **Deepnest & laser-joints (References):** `tools\deepnest`, `tools\laser-joints`
 
 ## Workspace Structure
-- `config/` — `machine.json`, `materials.json`, `environment.json`
+- `config/` — `machine.json`, `materials.json`, `environment.json` (local), `environment.example.json`, `sync_state.json`
 - `designs/<product>/` — parametric source scripts, raw DXFs, and assembled STL parts
 - `exports/dxf/` — final RDWorks-ready DXF files
 - `exports/previews/` — mandatory 2D layer PNGs and 3D Blender assembly renders
-- `scripts/` — `rdworks_export.py`, `kerf_comb.py`, `blender_preview.py`, `nest_fallback.py`, `vector_font.py`
-- `tools/` — cloned open-source tools and Nestbolt release binary
+- `scripts/` — `rdworks_export.py`, `kerf_comb.py`, `blender_preview.py`, `nest_fallback.py`, `vector_font.py`, `setup_machine.ps1`, `fetch_assets.ps1`, `sync.ps1`, `check_machine_handoff.ps1`, `update_handoff.ps1`, `handoff_lib.ps1`
+- `tools/` — cloned open-source tools and Nestbolt release binary (`tools/manifest.json` tracked in Git)
 - `.agents/skills/` — project Agent Skills
+- `SYNC_STATUS.md` — auto-generated changelog and per-machine catch-up steps
 
 ## Project Skills (`.agents/skills/`)
 | Skill | Folder | Use For |
@@ -58,7 +66,8 @@
 ## Multi-Machine Setup & Sync
 - **Bootstrap New Workstation:** `.\scripts\setup_machine.ps1` (creates `.venv`, installs pinned dependencies from `requirements-lock.txt`, restores `tools/` from `tools/manifest.json`, downloads PBR textures via `fetch_assets.ps1`, and generates local `config/environment.json`; add `-ConfigureMcp` to register Atelier MCP, or `-Minimal` on workshop laser PCs that only cut `exports/dxf/`).
 - **Restore Heavy Assets / Regenerate `.blend`:** `.\scripts\fetch_assets.ps1` (downloads ambientCG 2K textures; pass `-RegenerateCad` / `-RegenerateBlend` to rebuild `.stl`/`.blend` locally).
-- **Daily Sync Between Machines:** `.\scripts\sync.ps1 pull` before starting work, and `.\scripts\sync.ps1 push -Message "..."` when finished.
+- **Daily Sync Between Machines:** `.\scripts\sync.ps1 pull` before starting work (auto-runs handoff check), and `.\scripts\sync.ps1 push -Message "..."` when finished (auto-updates `config/sync_state.json`, `SYNC_STATUS.md`, `README.md`, and acknowledges this machine).
+- **Session Handoff Check:** `.\scripts\check_machine_handoff.ps1 -AutoPull` (and `-Ack` after completing catch-up steps, or `-SetLabel "Name"` to name this PC locally).
 
 ## Golden Rule
 **NEVER deliver a final DXF without running `scripts/rdworks_export.py` (deduplicate, merge, sort, bounds check `<= 1400×1400mm`, `ezdxf` audit), inspecting the 2D layer preview PNG, and rendering + inspecting the 3D Blender assembly preview to verify interlocking fit and zero clashes.**

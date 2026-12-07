@@ -1,0 +1,77 @@
+{
+    "schema_version":  1,
+    "last_updated_utc":  "2026-12-07T23:40:45Z",
+    "last_machine_id":  "pc-639f76a5",
+    "last_machine_label":  "PC-639F",
+    "base_commit":  "2e740aa",
+    "commit_message":  "Add automatic multi-machine change tracker, README auto-updater, and first-message handoff",
+    "categories":  [
+                       "agent_skills_rules",
+                       "scripts_automation",
+                       "docs_specs"
+                   ],
+    "total_changed_count":  8,
+    "changed_files":  [
+                          {
+                              "status":  "M",
+                              "path":  ".gitignore"
+                          },
+                          {
+                              "status":  "M",
+                              "path":  "AGENTS.md"
+                          },
+                          {
+                              "status":  "M",
+                              "path":  "README.md"
+                          },
+                          {
+                              "status":  "A",
+                              "path":  "scripts/check_machine_handoff.ps1"
+                          },
+                          {
+                              "status":  "A",
+                              "path":  "scripts/handoff_lib.ps1"
+                          },
+                          {
+                              "status":  "M",
+                              "path":  "scripts/setup_machine.ps1"
+                          },
+                          {
+                              "status":  "M",
+                              "path":  "scripts/sync.ps1"
+                          },
+                          {
+                              "status":  "A",
+                              "path":  "scripts/update_handoff.ps1"
+                          }
+                      ],
+    "required_actions":  [
+                             {
+                                 "id":  "sync_pull",
+                                 "scope":  "all",
+                                 "reason":  "Pull latest commits and Git LFS previews",
+                                 "command":  ".\\scripts\\sync.ps1 pull"
+                             },
+                             {
+                                 "id":  "skills_rules_updated",
+                                 "scope":  "all",
+                                 "reason":  "Agent skills or AGENTS.md rules updated",
+                                 "command":  "# Active automatically in Antigravity on next session"
+                             }
+                         ],
+    "recent_history":  [
+                           {
+                               "timestamp_utc":  "2026-12-07T23:40:45Z",
+                               "machine_id":  "pc-639f76a5",
+                               "machine_label":  "PC-639F",
+                               "base_commit":  "2e740aa",
+                               "message":  "Add automatic multi-machine change tracker, README auto-updater, and first-message handoff",
+                               "categories":  [
+                                                  "agent_skills_rules",
+                                                  "scripts_automation",
+                                                  "docs_specs"
+                                              ],
+                               "file_count":  8
+                           }
+                       ]
+}

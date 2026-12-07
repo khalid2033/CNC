@@ -2,18 +2,24 @@
 .SYNOPSIS
     Daily multi-machine Git + Git LFS sync helper.
 .PARAMETER Action
-    status (default), pull (rebase + lfs pull), or push (stage + size-guard + commit + push).
+    Status (default), pull (rebase + lfs pull + handoff check), or push (stage + size-guard + handoff update + commit + push + ack).
 .PARAMETER Message
     Commit message for push action (prompted if omitted).
+.PARAMETER MachineLabel
+    Optional machine label override stored locally in config/.machine_local.json.
 .PARAMETER SkipSizeCheck
     Bypass the 25 MB non-LFS staged file size guard during push.
+.PARAMETER SkipHandoff
+    Skip updating config/sync_state.json, SYNC_STATUS.md, and README.md during push.
 #>
 [CmdletBinding()]
 param(
     [ValidateSet("pull", "push", "status")]
     [string]$Action = "status",
     [string]$Message = "",
-    [switch]$SkipSizeCheck
+    [string]$MachineLabel = "",
+    [switch]$SkipSizeCheck,
+    [switch]$SkipHandoff
 )
 
 $ErrorActionPreference = "Stop"
@@ -45,19 +51,28 @@ try {
             }
 
             Write-Host "=== Pulling latest changes (rebase) ===" -ForegroundColor Cyan
+            $PrevEap = $ErrorActionPreference
+            $ErrorActionPreference = "Continue"
             git pull --rebase
-            if ($LASTEXITCODE -ne 0) {
-                throw "git pull --rebase failed (exit code $LASTEXITCODE)."
+            $PullCode = $LASTEXITCODE
+            $ErrorActionPreference = $PrevEap
+            if ($PullCode -ne 0) {
+                throw "git pull --rebase failed (exit code $PullCode)."
             }
 
             if ($HasLfs) {
                 Write-Host "=== Hydrating Git LFS files ===" -ForegroundColor Cyan
+                $PrevEap = $ErrorActionPreference
+                $ErrorActionPreference = "Continue"
                 git lfs pull
-                if ($LASTEXITCODE -ne 0) {
-                    throw "git lfs pull failed (exit code $LASTEXITCODE)."
+                $LfsCode = $LASTEXITCODE
+                $ErrorActionPreference = $PrevEap
+                if ($LfsCode -ne 0) {
+                    throw "git lfs pull failed (exit code $LfsCode)."
                 }
             }
             Write-Host "Sync pull complete." -ForegroundColor Green
+            & (Join-Path $PSScriptRoot "check_machine_handoff.ps1") -SkipFetch
         }
 
         "push" {
@@ -74,12 +89,20 @@ try {
                 throw "git add -A failed."
             }
 
+            $StagedAny = git diff --cached --name-only
             $StagedAll = git diff --cached --name-only --diff-filter=ACMR
-            if (-not $StagedAll) {
+            if (-not $StagedAny) {
                 Write-Host "Nothing new to commit. Checking if unpushed commits exist..." -ForegroundColor Yellow
+                $PrevEap = $ErrorActionPreference
+                $ErrorActionPreference = "Continue"
                 git push
-                if ($LASTEXITCODE -ne 0) {
-                    throw "git push failed (exit code $LASTEXITCODE)."
+                $PushCode = $LASTEXITCODE
+                $ErrorActionPreference = $PrevEap
+                if ($PushCode -ne 0) {
+                    throw "git push failed (exit code $PushCode)."
+                }
+                if (-not $SkipHandoff) {
+                    & (Join-Path $PSScriptRoot "check_machine_handoff.ps1") -Ack -SkipFetch
                 }
                 Write-Host "Already up to date / pushed." -ForegroundColor Green
                 return
@@ -134,6 +157,22 @@ try {
                 }
             }
 
+            if (-not $SkipHandoff) {
+                Write-Host "=== Updating multi-machine handoff status ===" -ForegroundColor Cyan
+                $HandoffArgs = @{ Message = $Message }
+                if (-not [string]::IsNullOrWhiteSpace($MachineLabel)) {
+                    $HandoffArgs["MachineLabel"] = $MachineLabel
+                }
+                & (Join-Path $PSScriptRoot "update_handoff.ps1") @HandoffArgs
+                if ($LASTEXITCODE -ne 0) {
+                    throw "update_handoff.ps1 failed (exit code $LASTEXITCODE)."
+                }
+                git add config/sync_state.json SYNC_STATUS.md README.md
+                if ($LASTEXITCODE -ne 0) {
+                    throw "Failed to stage handoff status files."
+                }
+            }
+
             Write-Host "=== Committing ===" -ForegroundColor Cyan
             git commit -m $Message
             if ($LASTEXITCODE -ne 0) {
@@ -141,9 +180,16 @@ try {
             }
 
             Write-Host "=== Pushing to origin ===" -ForegroundColor Cyan
+            $PrevEap = $ErrorActionPreference
+            $ErrorActionPreference = "Continue"
             git push
-            if ($LASTEXITCODE -ne 0) {
-                throw "git push failed (exit code $LASTEXITCODE)."
+            $PushCode = $LASTEXITCODE
+            $ErrorActionPreference = $PrevEap
+            if ($PushCode -ne 0) {
+                throw "git push failed (exit code $PushCode)."
+            }
+            if (-not $SkipHandoff) {
+                & (Join-Path $PSScriptRoot "check_machine_handoff.ps1") -Ack -SkipFetch
             }
             Write-Host "Sync push complete." -ForegroundColor Green
         }

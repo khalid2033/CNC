@@ -13,6 +13,7 @@ tools/*
 
 # Machine-specific environment manifest (generated locally by scripts/setup_machine.ps1)
 config/environment.json
+config/.machine_local.json
 
 # Heavy regenerable 3D / PBR assets (restored via scripts/fetch_assets.ps1 and design build scripts)
 *.blend

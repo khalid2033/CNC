@@ -4,11 +4,11 @@ Parametric CO2 Laser CNC wood engineering workspace targeting **Ruida / RDWorks*
 
 ## Repository Layout
 
-- `config/` — Machine constraints (`machine.json`), calibrated material & fastener tables (`materials.json`), and portable machine manifest template (`environment.example.json`). Local `config/environment.json` is auto-generated per workstation and ignored by Git.
+- `config/` — Machine constraints (`machine.json`), calibrated material & fastener tables (`materials.json`), portable machine manifest template (`environment.example.json`), and auto-updated multi-machine handoff state (`sync_state.json`). Local `config/environment.json` and `config/.machine_local.json` are generated per machine and ignored by Git.
 - `designs/` — Parametric CAD source scripts, design specs, BOMs, assembly guides, and custom screen UI textures (`screen_*.png`).
 - `exports/dxf/` — Final RDWorks-ready DXF cut sheets (tracked directly in Git so workshop laser PCs can pull & cut without Python or Blender).
 - `exports/previews/` — 2D layer validation PNGs and 3D Blender assembly renders (tracked via **Git LFS**).
-- `scripts/` — CAD/CAM pipeline helpers (`rdworks_export.py`, `kerf_comb.py`, `blender_preview.py`, `nest_fallback.py`, `vector_font.py`, `launch_blender_mcp.ps1`) plus multi-machine tooling (`setup_machine.ps1`, `fetch_assets.ps1`, `sync.ps1`).
+- `scripts/` — CAD/CAM pipeline helpers (`rdworks_export.py`, `kerf_comb.py`, `blender_preview.py`, `nest_fallback.py`, `vector_font.py`, `launch_blender_mcp.ps1`) plus multi-machine tooling (`setup_machine.ps1`, `fetch_assets.ps1`, `sync.ps1`, `check_machine_handoff.ps1`, `update_handoff.ps1`, `handoff_lib.ps1`).
 - `tools/manifest.json` — Pinned upstream repositories and release binaries (`nestbolt`, `boxes`, `atelier-mcp`, `blender-mcp`, `slotify`, `lamina`, etc.) restored locally on setup.
 - `.agents/skills/` — Project-specific CAD, RDWorks, interior design, architecture, and ergonomic workspace skills.
 
@@ -50,7 +50,29 @@ Use `scripts/sync.ps1` to stay synchronized across machines without conflicts or
   ```powershell
   .\scripts\sync.ps1 push -Message "Describe your CAD or config update"
   ```
-  *(Includes a 25 MB size guard on non-LFS files before committing.)*
+  *(Includes a 25 MB size guard on non-LFS files, auto-updates `config/sync_state.json`, `SYNC_STATUS.md`, and `README.md`, and marks this machine acknowledged.)*
+- **Check machine handoff status / set friendly PC label:**
+  ```powershell
+  .\scripts\check_machine_handoff.ps1 -AutoPull
+  .\scripts\check_machine_handoff.ps1 -SetLabel "Workshop-PC"
+  .\scripts\check_machine_handoff.ps1 -Ack
+  ```
+
+## Latest Update & Multi-Machine Handoff
+
+<!-- SYNC_STATUS_START -->
+> **Auto-updated on push** — See [SYNC_STATUS.md](SYNC_STATUS.md) for full details and per-machine instructions.
+
+- **Last Update (UTC):** `2026-12-07T23:40:45Z` by `PC-639F` (`pc-639f76a5`)
+- **Latest Summary:** Add automatic multi-machine change tracker, README auto-updater, and first-message handoff
+- **Changed Areas (8 files):** Antigravity Skills & Project Rules, Workspace Automation Scripts, Documentation & Repo Metadata
+
+**Quick Catch-Up on Another Machine:**
+```powershell
+# Run on start of session (auto-pulls and shows exact catch-up steps if this is another PC):
+.\scripts\check_machine_handoff.ps1 -AutoPull
+```
+<!-- SYNC_STATUS_END -->
 
 ## Regenerating PBR Textures, STLs & `.blend` Files
 

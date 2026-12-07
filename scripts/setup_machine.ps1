@@ -9,18 +9,22 @@
     Skip downloading ambientCG PBR texture packs via scripts/fetch_assets.ps1.
 .PARAMETER ConfigureMcp
     Register or update the "atelier" MCP server in %USERPROFILE%\.gemini\config\mcp_config.json.
+.PARAMETER MachineLabel
+    Optional custom friendly label for this machine in config/.machine_local.json.
 #>
 [CmdletBinding()]
 param(
     [switch]$Minimal,
     [switch]$SkipTools,
     [switch]$SkipAssets,
-    [switch]$ConfigureMcp
+    [switch]$ConfigureMcp,
+    [string]$MachineLabel = ""
 )
 
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+. (Join-Path $PSScriptRoot "handoff_lib.ps1")
 
 function Get-CommandVersionLine {
     param(
@@ -237,6 +241,20 @@ try {
         $ExistingVenvPy = $null
         if (Test-Path $VenvPython) { $ExistingVenvPy = $VenvPython }
         Write-EnvironmentJson -RootPath $RepoRoot -VenvPythonPath $ExistingVenvPy
+        $HeadSha = ""
+        if ($HasGit -and (Test-Path (Join-Path $RepoRoot ".git"))) {
+            $HeadRes = Invoke-GitCapture -GitArgs @("rev-parse", "HEAD")
+            if ($HeadRes.exit_code -eq 0 -and $HeadRes.lines.Count -gt 0) {
+                $HeadSha = $HeadRes.lines[0].Trim()
+            }
+        }
+        $MId = Get-LocalMachineFingerprint
+        $PrevLocal = Get-LocalMachineState -RepoRoot $RepoRoot
+        $UseLabel = $MachineLabel
+        if ([string]::IsNullOrWhiteSpace($UseLabel) -and $PrevLocal -and $PrevLocal.machine_label) {
+            $UseLabel = [string]$PrevLocal.machine_label
+        }
+        [void](Save-LocalMachineState -RepoRoot $RepoRoot -MachineId $MId -MachineLabel $UseLabel -SetupMode "minimal" -LastSeenCommit $HeadSha)
         Write-Host "Workshop setup complete. Ready-to-cut DXF files are in: $RepoRoot\exports\dxf" -ForegroundColor Green
         return
     }
@@ -425,6 +443,21 @@ try {
         [System.IO.File]::WriteAllText($McpPath, $McpJson, $Utf8NoBom)
         Write-Host "[OK] Updated 'atelier' MCP server in $McpPath -> $AtelierExe" -ForegroundColor Green
     }
+
+    $HeadSha = ""
+    if ($HasGit -and (Test-Path (Join-Path $RepoRoot ".git"))) {
+        $HeadRes = Invoke-GitCapture -GitArgs @("rev-parse", "HEAD")
+        if ($HeadRes.exit_code -eq 0 -and $HeadRes.lines.Count -gt 0) {
+            $HeadSha = $HeadRes.lines[0].Trim()
+        }
+    }
+    $MId = Get-LocalMachineFingerprint
+    $PrevLocal = Get-LocalMachineState -RepoRoot $RepoRoot
+    $UseLabel = $MachineLabel
+    if ([string]::IsNullOrWhiteSpace($UseLabel) -and $PrevLocal -and $PrevLocal.machine_label) {
+        $UseLabel = [string]$PrevLocal.machine_label
+    }
+    [void](Save-LocalMachineState -RepoRoot $RepoRoot -MachineId $MId -MachineLabel $UseLabel -SetupMode "full" -LastSeenCommit $HeadSha)
 
     Write-Host "Machine setup complete!" -ForegroundColor Green
 } finally {
