@@ -1,0 +1,114 @@
+{
+  "audit_passed": true,
+  "room": {
+    "name": "Khalid Smart Bedroom & Workstation",
+    "width_m": 3.1,
+    "depth_m": 2.8,
+    "height_m": 2.85,
+    "door": {
+      "wall": "south",
+      "offset_m": 1.15,
+      "width_m": 0.85,
+      "swing_inward": true,
+      "hinge": "start"
+    },
+    "window": {
+      "wall": "north",
+      "offset_m": 0.55,
+      "width_m": 1.65,
+      "sill_m": 0.85,
+      "head_m": 2.3
+    }
+  },
+  "door_entry_xy_m": [
+    1.575,
+    1.0
+  ],
+  "door_arc": [
+    1.15,
+    0.0,
+    0.0,
+    90.0
+  ],
+  "door_swing_bounds_m": [
+    1.1,
+    0.0,
+    2.05,
+    0.9
+  ],
+  "placements": [
+    {
+      "name": "loft_bunk_bed_stairs",
+      "label": "Bunk Bed + Stairs\n245x110 (est)",
+      "type": "lounge",
+      "wall": "west",
+      "rot_deg": 270,
+      "solid_bounds_m": [
+        0.0,
+        0.0,
+        1.1,
+        2.45
+      ],
+      "clear_bounds_m": [
+        1.1,
+        0.0,
+        1.65,
+        2.45
+      ],
+      "height_m": 2.1
+    },
+    {
+      "name": "hexogrove_desk",
+      "label": "HEXOGROVE Desk v2.5\n160x76",
+      "type": "desk",
+      "wall": "east",
+      "rot_deg": 90,
+      "solid_bounds_m": [
+        2.34,
+        1.2,
+        3.1,
+        2.8
+      ],
+      "clear_bounds_m": [
+        1.34,
+        1.2,
+        2.34,
+        2.8
+      ],
+      "height_m": 0.74
+    },
+    {
+      "name": "ergo_chair",
+      "label": "Ergo Chair",
+      "type": "seating",
+      "wall": "east",
+      "rot_deg": 90,
+      "center_m": [
+        1.89,
+        2.0
+      ],
+      "solid_bounds_m": [
+        1.56,
+        1.67,
+        2.22,
+        2.33
+      ],
+      "paired_with": "hexogrove_desk"
+    }
+  ],
+  "metrics": {
+    "room_area_m2": 8.68,
+    "furniture_footprint_m2": 3.91,
+    "score": 47.6,
+    "reachable": true,
+    "largest_free_rect_m2": 3.36,
+    "free_floor_pct": 53.7,
+    "window_glare_check": "OPTIMAL (perpendicular to window)"
+  },
+  "vertical_wall_recommendations": [
+    "Zone 1 (0-720mm): Install QuackWorks Underware/openGrid cable & power-brick grid under desk (>=580mm AFF).",
+    "Zone 2 (720-1350mm): Clamp VESA monitor arm + asymmetric monitor light bar + 130mm high desk riser.",
+    "Zone 3 (1350-2100mm): Mount CNC oak acoustic slat tiles behind desk + SKADIS/Multiboard pegboard on side flank.",
+    "Zone 4 (2100-2700mm): Optional overhead wall cabinet >=200mm below ceiling for cold storage/UPS airflow."
+  ]
+}

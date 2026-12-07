@@ -1,0 +1,42 @@
+{
+  "machine_name": "CO2 Laser CNC (Ruida)",
+  "controller": "Ruida",
+  "cam_software": "RDWorks",
+  "bed_width_mm": 1400.0,
+  "bed_height_mm": 1400.0,
+  "safe_margin_mm": 5.0,
+  "units": "mm",
+  "dxf_version": "R2000",
+  "dxf_insunits": 4,
+  "dxf_measurement": 1,
+  "layers": {
+    "LAYER_ENGRAVE": {
+      "aci": 3,
+      "color_name": "green",
+      "hex": "#00A651",
+      "cut_order": 1,
+      "operation": "engrave"
+    },
+    "LAYER_LABELS": {
+      "aci": 5,
+      "color_name": "blue",
+      "hex": "#0066CC",
+      "cut_order": 1,
+      "operation": "engrave_labels"
+    },
+    "LAYER_CUT_INNER": {
+      "aci": 4,
+      "color_name": "cyan",
+      "hex": "#00B5AD",
+      "cut_order": 2,
+      "operation": "cut_inner"
+    },
+    "LAYER_CUT_OUTER": {
+      "aci": 1,
+      "color_name": "red",
+      "hex": "#E02424",
+      "cut_order": 3,
+      "operation": "cut_outer"
+    }
+  }
+}

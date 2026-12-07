@@ -1,0 +1,119 @@
+{
+  "git_repos": [
+    {
+      "name": "architectural-concept-design",
+      "branch": "main",
+      "commit": "93c3d79e296c1674136edfdf85ca67751c08e797",
+      "url": "https://github.com/Mhrnqaruni/ai-agent-skill-architectural-concept-design.git"
+    },
+    {
+      "name": "atelier-mcp",
+      "branch": "develop",
+      "commit": "b21325782089bb26bbc0ff96204d4602264f86ea",
+      "url": "https://github.com/MickeyBadBad/atelier-mcp.git",
+      "uv_sync": true
+    },
+    {
+      "name": "awesome-open-hardware-furniture",
+      "branch": "main",
+      "commit": "915ae0afeaab3a04275ef8d4a272147181d0786e",
+      "url": "https://github.com/FLMRobert/awesome-open-hardware-furniture.git"
+    },
+    {
+      "name": "blender-mcp",
+      "branch": "main",
+      "commit": "76da658ff1de1aa11549df8dcd4975b192b15a30",
+      "url": "https://github.com/ahujasid/mcp-for-blender.git",
+      "uv_sync": true
+    },
+    {
+      "name": "blender-woodworking-addon",
+      "branch": "main",
+      "commit": "36dcf08a9964a06ce791bbce3a3d4d2b5f3019d1",
+      "url": "https://github.com/itzg/blender-woodworking-addon.git"
+    },
+    {
+      "name": "boxes",
+      "branch": "master",
+      "commit": "9ae1b7aea64120923f4b70a7e04a498f824643b4",
+      "url": "https://github.com/florianfesti/boxes.git",
+      "editable_pip": true
+    },
+    {
+      "name": "deepnest",
+      "branch": "main",
+      "commit": null,
+      "url": "https://github.com/deepnest-next/deepnest.git"
+    },
+    {
+      "name": "furniture-kit",
+      "branch": "main",
+      "commit": "3ae6b058a5c44e87c99e6d9666ca5530fc9967bc",
+      "url": "https://github.com/filipecavalc/furniture-kit.git"
+    },
+    {
+      "name": "lamina",
+      "branch": "main",
+      "commit": "21bf3968115cc9b82907cd0f7fde89057be289a2",
+      "url": "https://github.com/marcelfarres/lamina.git",
+      "uv_sync": true
+    },
+    {
+      "name": "laser-joints",
+      "branch": "main",
+      "commit": "472fa3bc11008bedfb5017b9f32b810e73415f64",
+      "url": "https://github.com/mylasertools/laser-joints.git"
+    },
+    {
+      "name": "layoutvlm",
+      "branch": "main",
+      "commit": "85d06b4cd2478551188a0b4a47cd658c85c41315",
+      "url": "https://github.com/sunfanyunn/LayoutVLM.git"
+    },
+    {
+      "name": "opendesk",
+      "branch": "master",
+      "commit": "74b98ec73ee6ca7ca5d95388431f879a13c939f6",
+      "url": "https://github.com/timrolls/Opendesk.git"
+    },
+    {
+      "name": "quackworks",
+      "branch": "main",
+      "commit": "e0c1cb7ec78dd9e9a8476ed739bd3402074354f3",
+      "url": "https://github.com/AndyLevesque/QuackWorks.git"
+    },
+    {
+      "name": "room-layout-optimizer",
+      "branch": "master",
+      "commit": "249cd25f2e28b1976f8a75378d92d553dd8425d1",
+      "url": "https://github.com/gittyeric/room-layout-optimizer.git"
+    },
+    {
+      "name": "roomsmith",
+      "branch": "main",
+      "commit": "0e1c042cab0301d270e77575aa2dfbb028a5dab1",
+      "url": "https://github.com/Rumeasiyan/roomsmith.git"
+    },
+    {
+      "name": "slotify",
+      "branch": "main",
+      "commit": "4502fbf283e3f858c118efaae09cf903960e4c61",
+      "url": "https://github.com/Gluflex/slotify.git"
+    },
+    {
+      "name": "standesk",
+      "branch": "master",
+      "commit": "7781a4c871b196728ccc48c04dd3f3a831f1612b",
+      "url": "https://github.com/jsphpl/standesk.git"
+    }
+  ],
+  "binary_releases": [
+    {
+      "name": "nestbolt",
+      "github_repo": "skulitom/Nestbolt",
+      "tag": "v0.2.0",
+      "asset_regex": "(?i)win.*\\.zip$",
+      "expected_exe": "nestbolt.exe"
+    }
+  ]
+}

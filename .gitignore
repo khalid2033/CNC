@@ -1,0 +1,34 @@
+# Python virtual environments & caches
+.venv/
+venv/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Third-party cloned tools, nested venvs, and binaries (restored via tools/manifest.json + scripts/setup_machine.ps1)
+tools/*
+!tools/manifest.json
+
+# Machine-specific environment manifest (generated locally by scripts/setup_machine.ps1)
+config/environment.json
+
+# Heavy regenerable 3D / PBR assets (restored via scripts/fetch_assets.ps1 and design build scripts)
+*.blend
+*.blend1
+*.blend2
+designs/*/textures/*/
+designs/*/stl/
+designs/*/dxf_raw/
+designs/*/dxf_nested/
+
+# Secrets & OS junk
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.log

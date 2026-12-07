@@ -1,0 +1,82 @@
+{
+  "room": {
+    "name": "Compact Smart Gaming & Office Room",
+    "width_m": 3.20,
+    "depth_m": 2.80,
+    "height_m": 2.80,
+    "door": {
+      "wall": "south",
+      "offset_m": 0.20,
+      "width_m": 0.85,
+      "swing_inward": true,
+      "hinge": "start"
+    },
+    "window": {
+      "wall": "west",
+      "offset_m": 0.70,
+      "width_m": 1.40,
+      "sill_m": 0.90,
+      "head_m": 2.20
+    }
+  },
+  "items": [
+    {
+      "name": "gaming_desk",
+      "label": "Gaming Desk\n160x75",
+      "type": "desk",
+      "width_m": 1.60,
+      "depth_m": 0.75,
+      "height_m": 0.75,
+      "front_clearance_m": 1.00,
+      "wall_preferred": "north",
+      "allow_rotate": true,
+      "priority": 1
+    },
+    {
+      "name": "ergo_chair",
+      "label": "Ergo Chair",
+      "type": "seating",
+      "width_m": 0.66,
+      "depth_m": 0.66,
+      "height_m": 1.24,
+      "paired_with": "gaming_desk",
+      "priority": 2
+    },
+    {
+      "name": "lounge_daybed",
+      "label": "Compact Sofa/Bed\n195x90",
+      "type": "lounge",
+      "width_m": 1.95,
+      "depth_m": 0.90,
+      "height_m": 0.72,
+      "front_clearance_m": 0.60,
+      "wall_preferred": "east",
+      "allow_rotate": true,
+      "priority": 2
+    },
+    {
+      "name": "storage_cabinet",
+      "label": "Tall Cabinet\n80x42",
+      "type": "storage",
+      "width_m": 0.80,
+      "depth_m": 0.42,
+      "height_m": 2.00,
+      "front_clearance_m": 0.60,
+      "wall_preferred": "any",
+      "allow_rotate": true,
+      "priority": 3
+    },
+    {
+      "name": "smart_console",
+      "label": "UPS/NAS Console\n60x35",
+      "type": "storage",
+      "width_m": 0.60,
+      "depth_m": 0.35,
+      "height_m": 0.85,
+      "front_clearance_m": 0.45,
+      "wall_preferred": "any",
+      "allow_rotate": true,
+      "priority": 4
+    }
+  ]
+}

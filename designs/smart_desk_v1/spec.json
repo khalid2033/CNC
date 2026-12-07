@@ -1,0 +1,90 @@
+{
+  "project_name": "HEXOGROVE Smart Desk v2.5 — Sculpted Quiet-Luxury + Exact Hardware",
+  "version": "2.5-luxury-hybrid",
+  "design_philosophy": {
+    "style_register": "Quiet Luxury + Mid-Century Modern (Atelier Hybrid)",
+    "hybrid_manufacturing_split": {
+      "cnc_laser_pct": 75,
+      "cnc_role": "Two interlocking 8mm plywood Torsion-Box internal rib cores (<= 1000x700mm fitting 1400x1400mm laser bed), solid uninterrupted right PC desktop surface, 6mm plywood trapezoidal drawer chassis & Drop-In trays, 3mm charcoal wool felt inlays, twin hinged rear cable-bay core, desk-shelf & subwoofer bay partitions, structural 8mm leg-mount sub-chassis boxes inside the recessed apron, plus 1:1 6mm workshop router & drilling templates",
+      "workshop_millwork_pct": 25,
+      "workshop_role": "Solid Beechwood (Zan) stained satin-matte Dark American Walnut for: 45-deg shark-nose knife-edge perimeter frame with R42mm rounded corners, 4 sculpted teardrop/wing-blade splayed Zan legs + beveled recessed apron frame, chamfered trapezoidal drawer face, and smooth R22mm rounded shelf edges"
+    }
+  },
+  "room_constraints": {
+    "east_wall_width_mm": { "value": 2800, "status": "user_verified" },
+    "wall_to_stairs_clear_depth_mm": { "value": 2000, "status": "user_verified" },
+    "bunk_bed_depth_mm": { "value": 1100, "status": "estimated_from_photos" },
+    "room_total_width_mm": { "value": 3100, "status": "derived_from_2000_plus_1100_est" },
+    "ceiling_height_mm": { "value": 2850, "status": "estimated_from_photos" },
+    "window_wall": "north",
+    "window_glare_angle_deg": 90,
+    "baseboard_clearance": {
+      "rear_leg_setback_mm": 85,
+      "desktop_wall_gap_for_wled_mm": 15,
+      "note": "Unified slab floats 15mm off East wall for warm 2700K indirect glow while recessed apron & splayed wing-blade legs clear black marble baseboard."
+    }
+  },
+  "desk_architecture": {
+    "ergonomic_height_mm": {
+      "fixed_desktop_top_mm": 740,
+      "leveling_glide_travel_mm": 15,
+      "height_adjustment_mode": "fixed_ergonomic_zero_wobble"
+    },
+    "unified_sculpted_desktop_mm": {
+      "width": 1600,
+      "depth": 760,
+      "thickness": 32,
+      "corner_radius_mm": 42,
+      "edge_profile": "11mm crisp vertical lip + 45-deg shark-nose knife-edge underside taper (25mm inset)",
+      "rear_cable_slot_mm": [480, 16],
+      "right_pc_zone_surface": "Solid uninterrupted dark walnut slab (no PSU cutouts; Cooler Master TD500 MAX uses elevated feet in 20C AC room)"
+    },
+    "confirmed_user_hardware": {
+      "pc_case": {
+        "model": "Cooler Master TD500 MAX",
+        "dimensions_mm": { "width": 210, "depth": 499, "height": 500 },
+        "placement": "Flush right zone of unified walnut slab; tempered glass faces +Y, front fans & top AIO exhaust open"
+      },
+      "speakers": {
+        "model": "AULA A200 Pro 2.1 (Amazon ASIN B0GJMVJVGR)",
+        "subwoofer_mm": { "width": 150, "depth": 122, "height": 108 },
+        "satellites_mm": { "count": 2, "width": 70, "depth": 75, "height": 70 },
+        "integration": "Subwoofer housed inside dedicated 175x124mm open right bay under Desk Shelf (front RGB rotary knob accessible); 2 satellites sit on upper Desk Shelf flanking the 34-inch monitor."
+      },
+      "laptop_stand": {
+        "model": "Lisen 2E590 360-deg Rotating Aluminum Riser (Noon Z08EC5136776B0B0EAC95Z)",
+        "dimensions_mm": { "depth": 240, "width": 220, "height": 180 },
+        "placement": "Freestanding on dedicated flat left wing (~360mm clear walnut surface left of Desk Shelf), angled ~22 deg toward user."
+      },
+      "primary_monitor": "34-inch Curved Ultrawide on rear VESA arm + BenQ ScreenBar Halo",
+      "ipad": "Integrated milled front walnut groove cradle (64 deg resting angle) centered below monitor"
+    },
+    "dual_tier_desk_shelf_mm": {
+      "width": 940,
+      "depth": 230,
+      "height": 124,
+      "corner_radius_mm": 22,
+      "features": [
+        "Upper rounded walnut deck + suspended slim lower shadow-gap tray (center/left)",
+        "Dedicated 175mm open under-shelf bay on right for AULA A200 Pro Subwoofer",
+        "Flat left desk wing left completely clear for Lisen 360 rotating laptop stand"
+      ]
+    },
+    "invisible_trapezoidal_drawer_mm": {
+      "width": 860,
+      "carcass_width_mm": 860,
+      "front_face_width_mm": 880,
+      "apron_opening_mm": 886,
+      "depth": 360,
+      "front_face_height_mm": 44,
+      "slide_spec": "350mm side-mount ball-bearing (13mm clearance per side)",
+      "profile": "38-deg chamfered trapezoidal wedge underside (disappears visually when closed)",
+      "interior": "3mm charcoal wool felt liner + modular Drop-In trays (no charging modules in v1)"
+    },
+    "legs_and_underframe": {
+      "apron": "Recessed beveled walnut/satin apron frame (44mm H, R32mm rounded corners) housing rigid CNC 8mm leg-mount sub-chassis boxes bolted to the Torsion-Box core + M8 leg inserts (fixed 740mm desktop height + 15mm floor glides)",
+      "legs": "4 sculpted teardrop/wing-blade splayed solid Beechwood (Zan) legs (~120mm top chord tapering down to R17mm round foot, canted ~8.5 deg outward, zero floor tie-bars)",
+      "rear_cable_bay": "Twin sleek hinged drop-down walnut cable-bay doors behind rear apron (single AC umbilical feed)"
+    }
+  }
+}

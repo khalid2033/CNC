@@ -1,0 +1,4 @@
+interface:
+  display_name: "ModelRift OpenSCAD"
+  short_description: "Design, inspect, and export printable OpenSCAD parts"
+  default_prompt: "Use $modelrift-openscad to design and visually inspect a printable OpenSCAD part."

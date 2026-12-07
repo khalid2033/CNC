@@ -1,0 +1,147 @@
+{
+  "_note": "Placeholder defaults (calibrated: false). Cut scripts/kerf_comb.py on actual stock and update kerf_mm and actual_thickness_mm before production.",
+  "default_material": "mdf_3mm",
+  "materials": {
+    "mdf_3mm": {
+      "name": "MDF 3mm",
+      "nominal_thickness_mm": 3.0,
+      "actual_thickness_mm": 3.0,
+      "kerf_mm": 0.15,
+      "press_fit_clearance_mm": 0.0,
+      "sliding_clearance_mm": 0.10,
+      "min_tab_width_mm": 6.0,
+      "recommended_part_spacing_mm": 4.0,
+      "calibrated": false
+    },
+    "mdf_4mm": {
+      "name": "MDF 4mm",
+      "nominal_thickness_mm": 4.0,
+      "actual_thickness_mm": 4.0,
+      "kerf_mm": 0.18,
+      "press_fit_clearance_mm": 0.0,
+      "sliding_clearance_mm": 0.10,
+      "min_tab_width_mm": 8.0,
+      "recommended_part_spacing_mm": 4.0,
+      "calibrated": false
+    },
+    "mdf_6mm": {
+      "name": "MDF 6mm",
+      "nominal_thickness_mm": 6.0,
+      "actual_thickness_mm": 6.0,
+      "kerf_mm": 0.22,
+      "press_fit_clearance_mm": 0.0,
+      "sliding_clearance_mm": 0.12,
+      "min_tab_width_mm": 10.0,
+      "recommended_part_spacing_mm": 5.0,
+      "calibrated": false
+    },
+    "mdf_8mm": {
+      "name": "MDF 8mm",
+      "nominal_thickness_mm": 8.0,
+      "actual_thickness_mm": 8.0,
+      "kerf_mm": 0.25,
+      "press_fit_clearance_mm": 0.0,
+      "sliding_clearance_mm": 0.15,
+      "min_tab_width_mm": 12.0,
+      "recommended_part_spacing_mm": 6.0,
+      "calibrated": false
+    },
+    "plywood_3mm": {
+      "name": "Plywood 3mm",
+      "nominal_thickness_mm": 3.0,
+      "actual_thickness_mm": 3.0,
+      "kerf_mm": 0.15,
+      "press_fit_clearance_mm": 0.0,
+      "sliding_clearance_mm": 0.10,
+      "min_tab_width_mm": 6.0,
+      "recommended_part_spacing_mm": 4.0,
+      "calibrated": false
+    },
+    "plywood_4mm": {
+      "name": "Plywood 4mm",
+      "nominal_thickness_mm": 4.0,
+      "actual_thickness_mm": 4.0,
+      "kerf_mm": 0.18,
+      "press_fit_clearance_mm": 0.0,
+      "sliding_clearance_mm": 0.12,
+      "min_tab_width_mm": 8.0,
+      "recommended_part_spacing_mm": 4.0,
+      "calibrated": false
+    },
+    "plywood_6mm": {
+      "name": "Plywood 6mm",
+      "nominal_thickness_mm": 6.0,
+      "actual_thickness_mm": 6.0,
+      "kerf_mm": 0.22,
+      "press_fit_clearance_mm": 0.0,
+      "sliding_clearance_mm": 0.12,
+      "min_tab_width_mm": 10.0,
+      "recommended_part_spacing_mm": 5.0,
+      "calibrated": false
+    },
+    "plywood_8mm": {
+      "name": "Plywood 8mm (Compressed)",
+      "nominal_thickness_mm": 8.0,
+      "actual_thickness_mm": 8.0,
+      "kerf_mm": 0.25,
+      "press_fit_clearance_mm": 0.0,
+      "sliding_clearance_mm": 0.15,
+      "min_tab_width_mm": 12.0,
+      "recommended_part_spacing_mm": 6.0,
+      "calibrated": false
+    },
+    "wool_felt_3mm": {
+      "name": "Charcoal Wool Felt 3mm",
+      "nominal_thickness_mm": 3.0,
+      "actual_thickness_mm": 3.0,
+      "kerf_mm": 0.20,
+      "press_fit_clearance_mm": 0.0,
+      "sliding_clearance_mm": 0.20,
+      "min_tab_width_mm": 5.0,
+      "recommended_part_spacing_mm": 3.0,
+      "calibrated": false
+    }
+  },
+  "fasteners": {
+    "M3": {
+      "nominal_d_mm": 3.0,
+      "clearance_hole_mm": 3.3,
+      "nut_width_mm": 5.5,
+      "nut_thickness_mm": 2.4,
+      "washer_od_mm": 7.0,
+      "min_edge_distance_mm": 6.0
+    },
+    "M4": {
+      "nominal_d_mm": 4.0,
+      "clearance_hole_mm": 4.4,
+      "nut_width_mm": 7.0,
+      "nut_thickness_mm": 3.2,
+      "washer_od_mm": 9.0,
+      "min_edge_distance_mm": 7.5
+    },
+    "M5": {
+      "nominal_d_mm": 5.0,
+      "clearance_hole_mm": 5.4,
+      "nut_width_mm": 8.0,
+      "nut_thickness_mm": 4.0,
+      "washer_od_mm": 10.0,
+      "min_edge_distance_mm": 9.0
+    },
+    "M6": {
+      "nominal_d_mm": 6.0,
+      "clearance_hole_mm": 6.5,
+      "nut_width_mm": 10.0,
+      "nut_thickness_mm": 5.0,
+      "washer_od_mm": 12.0,
+      "min_edge_distance_mm": 11.0
+    },
+    "M8": {
+      "nominal_d_mm": 8.0,
+      "clearance_hole_mm": 8.5,
+      "nut_width_mm": 13.0,
+      "nut_thickness_mm": 6.5,
+      "washer_od_mm": 16.0,
+      "min_edge_distance_mm": 14.0
+    }
+  }
+}

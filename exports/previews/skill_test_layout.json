@@ -1,0 +1,154 @@
+{
+  "audit_passed": true,
+  "room": {
+    "name": "Compact Smart Gaming & Office Room",
+    "width_m": 3.2,
+    "depth_m": 2.8,
+    "height_m": 2.8,
+    "door": {
+      "wall": "south",
+      "offset_m": 0.2,
+      "width_m": 0.85,
+      "swing_inward": true,
+      "hinge": "start"
+    },
+    "window": {
+      "wall": "west",
+      "offset_m": 0.7,
+      "width_m": 1.4,
+      "sill_m": 0.9,
+      "head_m": 2.2
+    }
+  },
+  "door_entry_xy_m": [
+    0.625,
+    1.0
+  ],
+  "door_arc": [
+    0.2,
+    0.0,
+    0.0,
+    90.0
+  ],
+  "door_swing_bounds_m": [
+    0.15,
+    0.0,
+    1.1,
+    0.9
+  ],
+  "placements": [
+    {
+      "name": "gaming_desk",
+      "label": "Gaming Desk\n160x75",
+      "type": "desk",
+      "wall": "north",
+      "rot_deg": 0,
+      "solid_bounds_m": [
+        0.0,
+        2.05,
+        1.6,
+        2.8
+      ],
+      "clear_bounds_m": [
+        0.0,
+        1.05,
+        1.6,
+        2.05
+      ],
+      "height_m": 0.75
+    },
+    {
+      "name": "lounge_daybed",
+      "label": "Compact Sofa/Bed\n195x90",
+      "type": "lounge",
+      "wall": "east",
+      "rot_deg": 90,
+      "solid_bounds_m": [
+        2.3,
+        0.0,
+        3.2,
+        1.95
+      ],
+      "clear_bounds_m": [
+        1.7,
+        0.0,
+        2.3,
+        1.95
+      ],
+      "height_m": 0.72
+    },
+    {
+      "name": "storage_cabinet",
+      "label": "Tall Cabinet\n80x42",
+      "type": "storage",
+      "wall": "east",
+      "rot_deg": 90,
+      "solid_bounds_m": [
+        2.78,
+        2.0,
+        3.2,
+        2.8
+      ],
+      "clear_bounds_m": [
+        2.18,
+        2.0,
+        2.78,
+        2.8
+      ],
+      "height_m": 2.0
+    },
+    {
+      "name": "smart_console",
+      "label": "UPS/NAS Console\n60x35",
+      "type": "storage",
+      "wall": "south",
+      "rot_deg": 180,
+      "solid_bounds_m": [
+        1.1,
+        0.0,
+        1.7,
+        0.35
+      ],
+      "clear_bounds_m": [
+        1.1,
+        0.35,
+        1.7,
+        0.8
+      ],
+      "height_m": 0.85
+    },
+    {
+      "name": "ergo_chair",
+      "label": "Ergo Chair",
+      "type": "seating",
+      "wall": "north",
+      "rot_deg": 0,
+      "center_m": [
+        0.8,
+        1.6
+      ],
+      "solid_bounds_m": [
+        0.47,
+        1.27,
+        1.13,
+        1.93
+      ],
+      "paired_with": "gaming_desk"
+    }
+  ],
+  "metrics": {
+    "room_area_m2": 8.96,
+    "furniture_footprint_m2": 3.5,
+    "score": 57.13,
+    "reachable": true,
+    "largest_free_rect_m2": 3.713,
+    "free_floor_pct": 58.7,
+    "window_glare_check": "OPTIMAL (perpendicular to window)"
+  },
+  "vertical_wall_recommendations": [
+    "Zone 1 (0-720mm): Install QuackWorks Underware/openGrid cable & power-brick grid under desk (>=580mm AFF).",
+    "Zone 2 (720-1350mm): Clamp VESA monitor arm + asymmetric monitor light bar + 130mm high desk riser.",
+    "Zone 3 (1350-2100mm): Mount CNC oak acoustic slat tiles behind desk + SKADIS/Multiboard pegboard on side flank.",
+    "Zone 4 (2100-2700mm): Optional overhead wall cabinet >=200mm below ceiling for cold storage/UPS airflow."
+  ]
+}

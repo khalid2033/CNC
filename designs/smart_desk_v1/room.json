@@ -1,0 +1,58 @@
+{
+  "room": {
+    "name": "Khalid Smart Bedroom & Workstation",
+    "width_m": 3.10,
+    "depth_m": 2.80,
+    "height_m": 2.85,
+    "door": {
+      "wall": "south",
+      "offset_m": 1.15,
+      "width_m": 0.85,
+      "swing_inward": true,
+      "hinge": "start"
+    },
+    "window": {
+      "wall": "north",
+      "offset_m": 0.55,
+      "width_m": 1.65,
+      "sill_m": 0.85,
+      "head_m": 2.30
+    }
+  },
+  "items": [
+    {
+      "name": "hexogrove_desk",
+      "label": "HEXOGROVE Desk v2.5\n160x76",
+      "type": "desk",
+      "width_m": 1.60,
+      "depth_m": 0.76,
+      "height_m": 0.74,
+      "front_clearance_m": 1.00,
+      "wall_preferred": "east",
+      "allow_rotate": true,
+      "priority": 1
+    },
+    {
+      "name": "ergo_chair",
+      "label": "Ergo Chair",
+      "type": "seating",
+      "width_m": 0.66,
+      "depth_m": 0.66,
+      "height_m": 1.24,
+      "paired_with": "hexogrove_desk",
+      "priority": 2
+    },
+    {
+      "name": "loft_bunk_bed_stairs",
+      "label": "Bunk Bed + Stairs\n245x110 (est)",
+      "type": "lounge",
+      "width_m": 2.45,
+      "depth_m": 1.10,
+      "height_m": 2.10,
+      "front_clearance_m": 0.55,
+      "wall_preferred": "west",
+      "allow_rotate": true,
+      "priority": 1
+    }
+  ]
+}

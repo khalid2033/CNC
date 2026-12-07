@@ -1,0 +1,23 @@
+# Top-level pinned Python dependencies for CNC workspace (.venv, Python 3.12)
+# Note: tools/boxes is installed editable by scripts/setup_machine.ps1
+build123d==0.13.0
+ezdxf==1.4.5
+vpype==1.15.0
+vpype-dxf==0.2.0
+deduplicate @ git+https://github.com/LoicGoulefert/deduplicate.git@4dd4bcdb70ad93a11a2c3f4ac04de4e37a968816
+shapely==2.2.0
+trimesh==5.2.2
+matplotlib==3.11.2
+svgwrite==1.4.3
+svgpathtools==1.8.0
+numpy==2.5.5
+pillow==13.0.0
+rectpack==0.2.2
+scipy==1.18.1
+networkx==3.7
+rtree==1.4.1
+py3dbp==1.1.2
+pymoo==0.6.2
+bd-warehouse==0.4.0
+arabic-reshaper==3.1.0
+python-bidi==0.6.12
