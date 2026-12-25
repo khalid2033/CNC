@@ -7,8 +7,8 @@ Parametric CO2 Laser CNC wood engineering workspace targeting **Ruida / RDWorks*
 - `config/` — Machine constraints (`machine.json`), calibrated material & fastener tables (`materials.json`), portable machine manifest template (`environment.example.json`), and auto-updated multi-machine handoff state (`sync_state.json`). Local `config/environment.json` and `config/.machine_local.json` are generated per machine and ignored by Git.
 - `designs/` — Parametric CAD source scripts, design specs, BOMs, assembly guides, and custom screen UI textures (`screen_*.png`).
 - `exports/dxf/` — Final RDWorks-ready DXF cut sheets (tracked directly in Git so workshop laser PCs can pull & cut without Python or Blender).
-- `exports/previews/` — 2D layer validation PNGs and 3D Blender assembly renders (tracked via **Git LFS**).
-- `scripts/` — CAD/CAM pipeline helpers (`rdworks_export.py`, `kerf_comb.py`, `blender_preview.py`, `nest_fallback.py`, `vector_font.py`, `launch_blender_mcp.ps1`) plus multi-machine tooling (`setup_machine.ps1`, `fetch_assets.ps1`, `sync.ps1`, `check_machine_handoff.ps1`, `update_handoff.ps1`, `handoff_lib.ps1`).
+- `exports/previews/` — 2D layer validation PNGs, 3D Blender assembly renders, and 3D `.glb` previews (tracked via **Git LFS**).
+- `scripts/` — CAD/CAM pipeline helpers (`rdworks_export.py`, `kerf_comb.py`, `blender_preview.py`, `nest_fallback.py`, `vector_font.py`, `launch_blender_mcp.ps1`), Colab T4 helpers (`colab_hunyuan3d_t4.py`, `colab_blender_t4.py`), and multi-machine tooling (`setup_machine.ps1`, `fetch_assets.ps1`, `sync.ps1`, `check_machine_handoff.ps1`, `update_handoff.ps1`, `handoff_lib.ps1`).
 - `tools/manifest.json` — Pinned upstream repositories and release binaries (`nestbolt`, `boxes`, `atelier-mcp`, `blender-mcp`, `slotify`, `lamina`, etc.) restored locally on setup.
 - `.agents/skills/` — Project-specific CAD, RDWorks, interior design, architecture, and ergonomic workspace skills.
 
@@ -63,14 +63,18 @@ Use `scripts/sync.ps1` to stay synchronized across machines without conflicts or
 <!-- SYNC_STATUS_START -->
 > **Auto-updated on push** — See [SYNC_STATUS.md](SYNC_STATUS.md) for full details and per-machine instructions.
 
-- **Last Update (UTC):** `2026-12-07T23:40:45Z` by `PC-639F` (`pc-639f76a5`)
-- **Latest Summary:** Add automatic multi-machine change tracker, README auto-updater, and first-message handoff
-- **Changed Areas (8 files):** Antigravity Skills & Project Rules, Workspace Automation Scripts, Documentation & Repo Metadata
+- **Last Update (UTC):** `2026-12-25T05:48:21Z` by `PC-639F` (`pc-639f76a5`)
+- **Latest Summary:** Add Hexogrove companions CAD/DXF/renders, 3D GLB desk exporter, and Colab T4 MCP pipelines
+- **Changed Areas (29 files):** Tools Manifest (tools/manifest.json), Environment Schema, CAD Source Scripts & Design Specs, Blender Scenes, Render Scripts & Textures, Production DXF Cut Files (RDWorks Ready), 2D / 3D Preview Renders (Git LFS), Antigravity Skills & Project Rules, Workspace Automation Scripts, Documentation & Repo Metadata
 
 **Quick Catch-Up on Another Machine:**
 ```powershell
 # Run on start of session (auto-pulls and shows exact catch-up steps if this is another PC):
 .\scripts\check_machine_handoff.ps1 -AutoPull
+.\scripts\setup_machine.ps1 -SkipAssets
+.\scripts\setup_machine.ps1 -SkipTools -SkipAssets
+.\scripts\fetch_assets.ps1
+dir exports\dxf\*.dxf
 ```
 <!-- SYNC_STATUS_END -->
 
@@ -90,3 +94,12 @@ Heavy regenerable files (`*.blend`, `designs/*/stl/`, `designs/*/dxf_raw/`, `des
   ```powershell
   .\scripts\fetch_assets.ps1 -RegenerateBlend
   ```
+
+## Free Cloud GPU Offload (Google Colab T4 via `colab-mcp`)
+
+When working from a lightweight laptop, rendering multi-frame animations in the background, or generating free 3D meshes from reference photos (15 GB Tesla T4 VRAM), connect Antigravity to Colab using [`googlecolab/colab-mcp`](https://github.com/googlecolab/colab-mcp) (installed automatically by `.\scripts\setup_machine.ps1 -ConfigureMcp`):
+
+- **Use Local GPU (`RTX 3060 Ti`)** for fast interactive CAD inspection and daily single-frame Blender Cycles OPTIX renders.
+- **Use Colab Tesla T4** for:
+  - **Free AI Image-to-3D (`scripts/colab_hunyuan3d_t4.py`):** Streams `Hunyuan3D-2mini-Turbo` in FP16 (~6.4 GB CPU RAM / ~4.35 GB VRAM) to convert reference images into watertight `.glb` / `.stl` meshes for Blender scenes or CNC laser slicing (`tools/lamina`).
+  - **Remote Blender 5.2.3 OPTIX Rendering (`scripts/colab_blender_t4.py`):** Installs Blender 5.2.3 Linux headless, pulls the repo without LFS, fetches 2K textures, and renders Cycles OPTIX on T4 with lightweight `< 80 KB` JPEG previews.

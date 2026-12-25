@@ -8,7 +8,7 @@
 .PARAMETER SkipAssets
     Skip downloading ambientCG PBR texture packs via scripts/fetch_assets.ps1.
 .PARAMETER ConfigureMcp
-    Register or update the "atelier" MCP server in %USERPROFILE%\.gemini\config\mcp_config.json.
+    Register or update the workspace-scoped "atelier" MCP plugin in .agents\plugins\cnc-atelier\.
 .PARAMETER MachineLabel
     Optional custom friendly label for this machine in config/.machine_local.json.
 #>
@@ -197,9 +197,16 @@ function Write-EnvironmentJson {
                 category              = "interior_3d_mcp"
                 executable            = "tools\atelier-mcp\.venv\Scripts\atelier-mcp.exe"
                 mcp_server_name       = "atelier"
-                mcp_config_path       = (Join-Path $env:USERPROFILE ".gemini\config\mcp_config.json")
+                mcp_config_path       = ".agents\plugins\cnc-atelier\mcp_config.json"
                 port                  = 9876
                 launcher_script       = "scripts\launch_blender_mcp.ps1"
+            }
+            colab_mcp                    = [ordered]@{
+                repo_path       = "tools\colab-mcp"
+                category        = "cloud_gpu_mcp"
+                executable      = "tools\colab-mcp\.venv\Scripts\colab-mcp.exe"
+                mcp_server_name = "colab"
+                scripts         = @("scripts\colab_hunyuan3d_t4.py", "scripts\colab_blender_t4.py")
             }
             architectural_concept_design = [ordered]@{ repo_path = "tools\architectural-concept-design"; category = "interior_3d_mcp" }
             roomsmith                    = [ordered]@{ repo_path = "tools\roomsmith"; category = "interior_3d_mcp" }
@@ -406,12 +413,23 @@ try {
     # 5. Generate local config/environment.json
     Write-EnvironmentJson -RootPath $RepoRoot -VenvPythonPath $VenvPython
 
-    # 6. Configure Atelier MCP if requested
+    # 6. Configure workspace-scoped Atelier MCP plugin if requested
     if ($ConfigureMcp) {
-        $McpDir = Join-Path $env:USERPROFILE ".gemini\config"
-        $McpPath = Join-Path $McpDir "mcp_config.json"
-        if (-not (Test-Path $McpDir)) {
-            New-Item -ItemType Directory -Path $McpDir -Force | Out-Null
+        $PluginDir = Join-Path $RepoRoot ".agents\plugins\cnc-atelier"
+        $PluginManifestPath = Join-Path $PluginDir "plugin.json"
+        $McpPath = Join-Path $PluginDir "mcp_config.json"
+        if (-not (Test-Path $PluginDir)) {
+            New-Item -ItemType Directory -Path $PluginDir -Force | Out-Null
+        }
+
+        if (-not (Test-Path $PluginManifestPath)) {
+            $ManifestObj = [ordered]@{
+                name        = "cnc-atelier"
+                displayName = "CNC Atelier MCP"
+                version     = "1.0.0"
+                description = "Project-scoped Atelier Blender 5.2 and interior design MCP server for the CNC workspace."
+            }
+            [System.IO.File]::WriteAllText($PluginManifestPath, ($ManifestObj | ConvertTo-Json -Depth 5), $Utf8NoBom)
         }
 
         $Cfg = $null
@@ -428,10 +446,18 @@ try {
             $Cfg | Add-Member -MemberType NoteProperty -Name "mcpServers" -Value ([pscustomobject]@{})
         }
 
+        $AtelierPython = Join-Path $RepoRoot "tools\atelier-mcp\.venv\Scripts\python.exe"
         $AtelierExe = Join-Path $RepoRoot "tools\atelier-mcp\.venv\Scripts\atelier-mcp.exe"
+        if (Test-Path $AtelierPython) {
+            $AtelierCmd = $AtelierPython
+            $AtelierArgs = @("-m", "atelier.server")
+        } else {
+            $AtelierCmd = $AtelierExe
+            $AtelierArgs = @()
+        }
         $AtelierEntry = [pscustomobject]@{
-            command  = $AtelierExe
-            args     = @()
+            command  = $AtelierCmd
+            args     = $AtelierArgs
             disabled = $false
             env      = [pscustomobject]@{
                 DISABLE_TELEMETRY = "true"
@@ -441,7 +467,62 @@ try {
         $Cfg.mcpServers | Add-Member -MemberType NoteProperty -Name "atelier" -Value $AtelierEntry -Force
         $McpJson = $Cfg | ConvertTo-Json -Depth 10
         [System.IO.File]::WriteAllText($McpPath, $McpJson, $Utf8NoBom)
-        Write-Host "[OK] Updated 'atelier' MCP server in $McpPath -> $AtelierExe" -ForegroundColor Green
+        Write-Host "[OK] Updated workspace-scoped 'atelier' MCP plugin in $McpPath -> $AtelierCmd" -ForegroundColor Green
+
+        # Register colab-mcp (update existing global plugin if present to avoid duplicate collision, else create workspace-scoped plugin)
+        $ColabExe = Join-Path $RepoRoot "tools\colab-mcp\.venv\Scripts\colab-mcp.exe"
+        $GlobalColabDir = Join-Path $env:USERPROFILE ".gemini\config\plugins\colab-mcp"
+        $GlobalColabManifest = Join-Path $GlobalColabDir "plugin.json"
+        $WorkspaceColabDir = Join-Path $RepoRoot ".agents\plugins\colab-mcp"
+
+        if (Test-Path $GlobalColabManifest) {
+            $ColabTargetDir = $GlobalColabDir
+            $ColabScopeLabel = "global"
+        } else {
+            $ColabTargetDir = $WorkspaceColabDir
+            $ColabScopeLabel = "workspace-scoped"
+        }
+
+        if (-not (Test-Path $ColabTargetDir)) {
+            New-Item -ItemType Directory -Path $ColabTargetDir -Force | Out-Null
+        }
+
+        $ColabManifestPath = Join-Path $ColabTargetDir "plugin.json"
+        $ColabMcpPath = Join-Path $ColabTargetDir "mcp_config.json"
+        if (-not (Test-Path $ColabManifestPath)) {
+            $ColabManifestObj = [ordered]@{
+                name        = "colab-mcp"
+                displayName = "Google Colab MCP"
+                version     = "1.0.1"
+                description = "Google Colab T4 GPU MCP bridge for free AI Image-to-3D and remote Blender rendering."
+            }
+            [System.IO.File]::WriteAllText($ColabManifestPath, ($ColabManifestObj | ConvertTo-Json -Depth 5), $Utf8NoBom)
+        }
+
+        $ColabCfg = $null
+        if (Test-Path $ColabMcpPath) {
+            $RawColabMcp = Get-Content -Path $ColabMcpPath -Raw
+            if (-not [string]::IsNullOrWhiteSpace($RawColabMcp)) {
+                $ColabCfg = $RawColabMcp | ConvertFrom-Json
+            }
+        }
+        if (-not $ColabCfg) {
+            $ColabCfg = [pscustomobject]@{ mcpServers = [pscustomobject]@{} }
+        }
+        if (-not $ColabCfg.PSObject.Properties["mcpServers"]) {
+            $ColabCfg | Add-Member -MemberType NoteProperty -Name "mcpServers" -Value ([pscustomobject]@{})
+        }
+
+        $ColabEntry = [pscustomobject]@{
+            command = $ColabExe
+            args    = @()
+            env     = [pscustomobject]@{
+                PYTHONUTF8 = "1"
+            }
+        }
+        $ColabCfg.mcpServers | Add-Member -MemberType NoteProperty -Name "colab" -Value $ColabEntry -Force
+        [System.IO.File]::WriteAllText($ColabMcpPath, ($ColabCfg | ConvertTo-Json -Depth 10), $Utf8NoBom)
+        Write-Host "[OK] Updated $ColabScopeLabel 'colab-mcp' plugin in $ColabMcpPath -> $ColabExe" -ForegroundColor Green
     }
 
     $HeadSha = ""

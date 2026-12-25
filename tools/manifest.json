@@ -40,6 +40,13 @@
       "editable_pip": true
     },
     {
+      "name": "colab-mcp",
+      "branch": "main",
+      "commit": "b9ab3899e0f1fa493390b1fd6d54aa2e464ecdf1",
+      "url": "https://github.com/googlecolab/colab-mcp.git",
+      "uv_sync": true
+    },
+    {
       "name": "deepnest",
       "branch": "main",
       "commit": null,

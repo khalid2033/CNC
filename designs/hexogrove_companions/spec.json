@@ -1,0 +1,75 @@
+{
+  "project_name": "HEXOGROVE Room Companion Suite v1 — All-Wood Interlocking Accessories",
+  "version": "1.0",
+  "design_philosophy": {
+    "style_register": "Quiet Luxury + Architectural Interlocking Plywood (Match HEXOGROVE Smart Desk v2.5)",
+    "material_rule": "100% wood (plywood_8mm and plywood_6mm only from config/materials.json) — ZERO wool felt, ZERO 3D-printed plastic.",
+    "finish": "Sanded smooth and finished in satin-matte Dark American Walnut stain matching HEXOGROVE v2.5.",
+    "calibration_note": "Values in config/materials.json currently have calibrated=false placeholder defaults. Cut scripts/kerf_comb.py on actual stock before production and regenerate DXFs."
+  },
+  "materials_used": {
+    "primary_structural": "plywood_8mm",
+    "secondary_trays_and_grid": "plywood_6mm",
+    "excluded": ["wool_felt_3mm"]
+  },
+  "room_integration": {
+    "reference_room": "designs/smart_desk_v1/room.json (3.10 x 2.80 x 2.85 m)",
+    "reference_desk": "HEXOGROVE Smart Desk v2.5 (1600 x 760 x 740 mm on East wall)",
+    "wall_organizer": {
+      "assembly_id": "WO",
+      "dimensions_mm": { "width": 640, "height": 880, "total_thickness_mm": 24, "max_projection_mm": 118 },
+      "room_mount": {
+        "wall": "north",
+        "center_xy_m": [2.70, 2.80],
+        "z_bottom_m": 0.92,
+        "z_top_m": 1.80,
+        "rot_z_deg": 180.0,
+        "clearances": {
+          "to_curtain_east_edge_mm": 80,
+          "to_east_wall_mm": 80,
+          "to_desk_north_edge_mm": 262
+        }
+      },
+      "modular_items": [
+        "WO-HP: Headphone Cradle (3 arched saddle fins, 0% felt)",
+        "WO-SSD: Twin External SSD/HDD Dock with USB-C rear pass-through slots",
+        "WO-CARD: Memory Card & USB Rack (6x SD, 6x microSD, 3x USB-A/C)",
+        "WO-BRICK: Laptop Power Brick Holster with vented front & integrated cord-wrap horn",
+        "WO-BOOK: Angled Notebook Pocket (A5/B5/A4 portrait) + 3-pen side holder"
+      ]
+    },
+    "underdesk_grid": {
+      "assembly_id": "UD",
+      "desk_local_bounds": {
+        "UD-GRID-L": { "x_mm": [115, 325], "y_mm": [235, 525], "z_mm": [646, 652], "standoff_mm": 12, "mount_target": "APR-L underside (Z=664)" },
+        "UD-GRID-R": { "x_mm": [1275, 1485], "y_mm": [235, 525], "z_mm": [646, 652], "standoff_mm": 12, "mount_target": "APR-R underside (Z=664)" },
+        "UD-GRID-CTR": { "x_mm": [440, 1160], "y_mm": [462, 550], "z_mm": [690, 696], "standoff_mm": 12, "mount_target": "SKN-BOT underside (Z=708)" }
+      },
+      "room_placement": {
+        "desk_origin_xy_m": [2.325, 2.420],
+        "rot_z_deg": -90.0
+      },
+      "modular_items": [
+        "UD-PWR: Surge-Protector / Power-Strip Cradle (on UD-GRID-R)",
+        "UD-BRK1 & UD-BRK2: 2x Universal Power-Brick Holsters (on UD-GRID-L)",
+        "UD-CLIP-1..6: 6x Snap-In Bayonet Wooden Cable Routing Clips (5 on UD-GRID-CTR, 1 on UD-GRID-L)"
+      ]
+    },
+    "rocking_footrest": {
+      "assembly_id": "FR",
+      "dimensions_mm": { "width": 480, "depth": 300, "height": 120 },
+      "kinematics": {
+        "rocker_arc_radius_mm": 380.0,
+        "smooth_rock_angle_deg": 14.9,
+        "anti_tip_flat_stop_deg": 17.5
+      },
+      "joinery": "Unbroken curved Wing-Blade rocker ribs + full-span wedged mortise-and-tenon spine beams + 4 wooden locking keys + 7 flush-tenon tread slats with laser-engraved anti-slip grooves",
+      "room_placement": {
+        "center_xy_m": [2.54, 1.64],
+        "z_bottom_m": 0.014,
+        "rot_z_deg": -90.0,
+        "note": "Rests squarely on CharcoalRug (Z=0.014m) centered beneath the desk work zone."
+      }
+    }
+  }
+}

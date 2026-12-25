@@ -108,6 +108,13 @@
       "port": 9876,
       "launcher_script": "scripts\\launch_blender_mcp.ps1"
     },
+    "colab_mcp": {
+      "repo_path": "tools\\colab-mcp",
+      "category": "cloud_gpu_mcp",
+      "role": "Google Colab T4 GPU MCP bridge (free AI Image-to-3D via Hunyuan3D-2mini-Turbo & remote Blender 5.2.3 OPTIX rendering)",
+      "executable": "tools\\colab-mcp\\.venv\\Scripts\\colab-mcp.exe",
+      "mcp_server_name": "colab"
+    },
     "architectural_concept_design": {
       "repo_path": "tools\\architectural-concept-design",
       "category": "interior_3d_mcp",

@@ -15,6 +15,7 @@
 
 # Git LFS for preview renders
 exports/previews/*.png filter=lfs diff=lfs merge=lfs -text
+exports/previews/*.glb filter=lfs diff=lfs merge=lfs -text
 
 # Other binary files
 *.dxf binary
@@ -23,3 +24,4 @@ exports/previews/*.png filter=lfs diff=lfs merge=lfs -text
 *.jpg binary
 *.jpeg binary
 *.blend binary
+*.glb binary

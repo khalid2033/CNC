@@ -15,6 +15,9 @@ tools/*
 config/environment.json
 config/.machine_local.json
 
+# Local Antigravity workspace plugins (contain machine-specific absolute paths)
+.agents/plugins/
+
 # Heavy regenerable 3D / PBR assets (restored via scripts/fetch_assets.ps1 and design build scripts)
 *.blend
 *.blend1

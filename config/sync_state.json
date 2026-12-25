@@ -1,17 +1,27 @@
 {
     "schema_version":  1,
-    "last_updated_utc":  "2026-12-07T23:40:45Z",
+    "last_updated_utc":  "2026-12-25T05:48:21Z",
     "last_machine_id":  "pc-639f76a5",
     "last_machine_label":  "PC-639F",
-    "base_commit":  "2e740aa",
-    "commit_message":  "Add automatic multi-machine change tracker, README auto-updater, and first-message handoff",
+    "base_commit":  "278a53f",
+    "commit_message":  "Add Hexogrove companions CAD/DXF/renders, 3D GLB desk exporter, and Colab T4 MCP pipelines",
     "categories":  [
+                       "tools",
+                       "environment_schema",
+                       "cad_scripts",
+                       "blender_render_assets",
+                       "dxf_exports",
+                       "preview_renders",
                        "agent_skills_rules",
                        "scripts_automation",
                        "docs_specs"
                    ],
-    "total_changed_count":  8,
+    "total_changed_count":  29,
     "changed_files":  [
+                          {
+                              "status":  "M",
+                              "path":  ".gitattributes"
+                          },
                           {
                               "status":  "M",
                               "path":  ".gitignore"
@@ -25,12 +35,96 @@
                               "path":  "README.md"
                           },
                           {
-                              "status":  "A",
-                              "path":  "scripts/check_machine_handoff.ps1"
+                              "status":  "M",
+                              "path":  "config/environment.example.json"
                           },
                           {
                               "status":  "A",
-                              "path":  "scripts/handoff_lib.ps1"
+                              "path":  "designs/hexogrove_companions/ASSEMBLY_GUIDE.md"
+                          },
+                          {
+                              "status":  "A",
+                              "path":  "designs/hexogrove_companions/BOM.md"
+                          },
+                          {
+                              "status":  "A",
+                              "path":  "designs/hexogrove_companions/build_companions_blend.py"
+                          },
+                          {
+                              "status":  "A",
+                              "path":  "designs/hexogrove_companions/build_companions_cad.py"
+                          },
+                          {
+                              "status":  "A",
+                              "path":  "designs/hexogrove_companions/cad_report.json"
+                          },
+                          {
+                              "status":  "A",
+                              "path":  "designs/hexogrove_companions/render_room_companions.py"
+                          },
+                          {
+                              "status":  "A",
+                              "path":  "designs/hexogrove_companions/spec.json"
+                          },
+                          {
+                              "status":  "A",
+                              "path":  "designs/smart_desk_v1/export_desk_glb.py"
+                          },
+                          {
+                              "status":  "A",
+                              "path":  "exports/dxf/hexogrove_companions_plywood_6mm_sheet1.dxf"
+                          },
+                          {
+                              "status":  "A",
+                              "path":  "exports/dxf/hexogrove_companions_plywood_8mm_sheet1.dxf"
+                          },
+                          {
+                              "status":  "A",
+                              "path":  "exports/previews/hexogrove_companions_cad_assembled_3d.png"
+                          },
+                          {
+                              "status":  "A",
+                              "path":  "exports/previews/hexogrove_companions_cad_exploded_3d.png"
+                          },
+                          {
+                              "status":  "A",
+                              "path":  "exports/previews/hexogrove_companions_footrest_closeup_3d.png"
+                          },
+                          {
+                              "status":  "A",
+                              "path":  "exports/previews/hexogrove_companions_plywood_6mm_sheet1_2d.png"
+                          },
+                          {
+                              "status":  "A",
+                              "path":  "exports/previews/hexogrove_companions_plywood_8mm_sheet1_2d.png"
+                          },
+                          {
+                              "status":  "A",
+                              "path":  "exports/previews/hexogrove_companions_room_hero.png"
+                          },
+                          {
+                              "status":  "A",
+                              "path":  "exports/previews/hexogrove_companions_underdesk_footrest.png"
+                          },
+                          {
+                              "status":  "A",
+                              "path":  "exports/previews/hexogrove_companions_wall_closeup.png"
+                          },
+                          {
+                              "status":  "A",
+                              "path":  "exports/previews/hunyuan3d_t4_demo.glb"
+                          },
+                          {
+                              "status":  "A",
+                              "path":  "exports/previews/smart_desk_v25_assembled.glb"
+                          },
+                          {
+                              "status":  "A",
+                              "path":  "scripts/colab_blender_t4.py"
+                          },
+                          {
+                              "status":  "A",
+                              "path":  "scripts/colab_hunyuan3d_t4.py"
                           },
                           {
                               "status":  "M",
@@ -38,11 +132,7 @@
                           },
                           {
                               "status":  "M",
-                              "path":  "scripts/sync.ps1"
-                          },
-                          {
-                              "status":  "A",
-                              "path":  "scripts/update_handoff.ps1"
+                              "path":  "tools/manifest.json"
                           }
                       ],
     "required_actions":  [
@@ -53,6 +143,42 @@
                                  "command":  ".\\scripts\\sync.ps1 pull"
                              },
                              {
+                                 "id":  "sync_tools",
+                                 "scope":  "full",
+                                 "reason":  "Tools manifest changed — clone/sync updated tools and MCP servers",
+                                 "command":  ".\\scripts\\setup_machine.ps1 -SkipAssets"
+                             },
+                             {
+                                 "id":  "refresh_env_json",
+                                 "scope":  "all",
+                                 "reason":  "Environment schema template changed — refresh local config/environment.json",
+                                 "command":  ".\\scripts\\setup_machine.ps1 -SkipTools -SkipAssets"
+                             },
+                             {
+                                 "id":  "fetch_textures",
+                                 "scope":  "full",
+                                 "reason":  "Textures or Blender render scripts updated",
+                                 "command":  ".\\scripts\\fetch_assets.ps1"
+                             },
+                             {
+                                 "id":  "regenerate_blend",
+                                 "scope":  "optional",
+                                 "reason":  "Regenerate local .blend scenes if working in Blender",
+                                 "command":  ".\\scripts\\fetch_assets.ps1 -RegenerateBlend"
+                             },
+                             {
+                                 "id":  "regenerate_cad",
+                                 "scope":  "optional",
+                                 "reason":  "CAD scripts or kerf/material specs updated — regenerate local STLs and raw DXFs if needed",
+                                 "command":  ".\\scripts\\fetch_assets.ps1 -RegenerateCad"
+                             },
+                             {
+                                 "id":  "cut_ready_dxf",
+                                 "scope":  "all",
+                                 "reason":  "New/updated production DXF files ready for RDWorks (no rebuild needed on Workshop PC)",
+                                 "command":  "dir exports\\dxf\\*.dxf"
+                             },
+                             {
                                  "id":  "skills_rules_updated",
                                  "scope":  "all",
                                  "reason":  "Agent skills or AGENTS.md rules updated",
@@ -60,6 +186,25 @@
                              }
                          ],
     "recent_history":  [
+                           {
+                               "timestamp_utc":  "2026-12-25T05:48:21Z",
+                               "machine_id":  "pc-639f76a5",
+                               "machine_label":  "PC-639F",
+                               "base_commit":  "278a53f",
+                               "message":  "Add Hexogrove companions CAD/DXF/renders, 3D GLB desk exporter, and Colab T4 MCP pipelines",
+                               "categories":  [
+                                                  "tools",
+                                                  "environment_schema",
+                                                  "cad_scripts",
+                                                  "blender_render_assets",
+                                                  "dxf_exports",
+                                                  "preview_renders",
+                                                  "agent_skills_rules",
+                                                  "scripts_automation",
+                                                  "docs_specs"
+                                              ],
+                               "file_count":  29
+                           },
                            {
                                "timestamp_utc":  "2026-12-07T23:40:45Z",
                                "machine_id":  "pc-639f76a5",
