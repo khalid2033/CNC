@@ -7,6 +7,8 @@
     Skip cloning/syncing third-party repositories and binaries from tools/manifest.json.
 .PARAMETER SkipAssets
     Skip downloading ambientCG PBR texture packs via scripts/fetch_assets.ps1.
+.PARAMETER SkipBlender
+    Colab T4 mode: skip Blender-only tools (blender-mcp, blender-woodworking-addon) and local ambientCG PBR textures.
 .PARAMETER ConfigureMcp
     Register or update the workspace-scoped "atelier" MCP plugin in .agents\plugins\cnc-atelier\.
 .PARAMETER MachineLabel
@@ -17,6 +19,7 @@ param(
     [switch]$Minimal,
     [switch]$SkipTools,
     [switch]$SkipAssets,
+    [switch]$SkipBlender,
     [switch]$ConfigureMcp,
     [string]$MachineLabel = ""
 )
@@ -317,25 +320,33 @@ try {
         }
         $Manifest = Get-Content -Path $ManifestPath -Raw | ConvertFrom-Json
         $ToolsDir = Join-Path $RepoRoot "tools"
+        $BlenderOnlyTools = @("blender-mcp", "blender-woodworking-addon")
 
         Write-Host "=== Restoring tools from tools/manifest.json ===" -ForegroundColor Cyan
         foreach ($Repo in $Manifest.git_repos) {
+            if ($SkipBlender -and ($BlenderOnlyTools -contains $Repo.name)) {
+                Write-Host "[SKIP] tools\$($Repo.name) (-SkipBlender)" -ForegroundColor DarkGray
+                continue
+            }
             $Dest = Join-Path $ToolsDir $Repo.name
             if (-not (Test-Path $Dest)) {
                 Write-Host "[Cloning] $($Repo.name) ($($Repo.branch))..." -ForegroundColor Yellow
-                git clone --depth 1 --branch $Repo.branch $Repo.url $Dest
-                if ($LASTEXITCODE -ne 0) {
+                $CloneRes = Invoke-GitCapture -GitArgs @("clone", "--depth", "1", "--branch", $Repo.branch, $Repo.url, $Dest)
+                if ($CloneRes.exit_code -ne 0) {
+                    Write-Host ($CloneRes.lines -join "`n") -ForegroundColor Red
                     throw "Failed to clone $($Repo.url)"
                 }
                 if ($Repo.commit) {
-                    $CurrentSha = (git -C $Dest rev-parse HEAD 2>$null).Trim()
+                    $RevRes = Invoke-GitCapture -GitArgs @("-C", $Dest, "rev-parse", "HEAD")
+                    $CurrentSha = if ($RevRes.lines.Count -gt 0) { $RevRes.lines[0].Trim() } else { "" }
                     if ($CurrentSha -ne $Repo.commit) {
-                        git -C $Dest fetch --depth 1 origin $Repo.commit 2>$null
-                        if ($LASTEXITCODE -ne 0) {
-                            git -C $Dest fetch origin
+                        $FetchRes = Invoke-GitCapture -GitArgs @("-C", $Dest, "fetch", "--depth", "1", "origin", $Repo.commit)
+                        if ($FetchRes.exit_code -ne 0) {
+                            [void](Invoke-GitCapture -GitArgs @("-C", $Dest, "fetch", "origin"))
                         }
-                        git -C $Dest checkout $Repo.commit
-                        if ($LASTEXITCODE -ne 0) {
+                        $CoRes = Invoke-GitCapture -GitArgs @("-C", $Dest, "checkout", $Repo.commit)
+                        if ($CoRes.exit_code -ne 0) {
+                            Write-Host ($CoRes.lines -join "`n") -ForegroundColor Red
                             throw "Failed to checkout pinned commit $($Repo.commit) for $($Repo.name)"
                         }
                     }
@@ -406,8 +417,10 @@ try {
     }
 
     # 4. Fetch ambientCG PBR textures
-    if (-not $SkipAssets) {
+    if ((-not $SkipAssets) -and (-not $SkipBlender)) {
         & (Join-Path $PSScriptRoot "fetch_assets.ps1")
+    } elseif ($SkipBlender) {
+        Write-Host "[SKIP] Local ambientCG PBR textures (-SkipBlender; fetched directly inside Colab T4)." -ForegroundColor DarkGray
     }
 
     # 5. Generate local config/environment.json

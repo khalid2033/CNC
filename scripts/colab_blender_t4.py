@@ -31,6 +31,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--sync-repo", action="store_true", help="Clone/pull CNC repo (skip LFS) and fetch 2K textures.")
     p.add_argument("--render", action="store_true", help="Execute Blender render.")
     p.add_argument("--quick-workstation", action="store_true", help="Render Cam_02_Workstation benchmark shot.")
+    p.add_argument("--glb-studio", default=None, help="Render any CAD/AI .glb in a 3-point Cycles OPTIX/CUDA studio scene.")
+    p.add_argument("--camera-loc", default="1.55,-2.15,1.38", help="Studio camera location x,y,z for --glb-studio.")
+    p.add_argument("--lens", type=float, default=45.0, help="Studio camera lens mm for --glb-studio (default: 45.0).")
     p.add_argument("--blender-dir", default="/content/blender", help="Install folder for Blender 5.2.3.")
     p.add_argument("--repo-dir", default="/content/CNC", help="Local CNC clone path in Colab.")
     p.add_argument(
@@ -198,6 +201,170 @@ print("T4_BENCH_JSON:" + json.dumps(result))
         print(f"[Preview] Safe WebSocket JPEG saved: {args.jpeg_preview} ({prev_kb} KB)")
 
 
+def run_glb_studio(blender_bin: str, args: argparse.Namespace) -> None:
+    runner_path = "/tmp/colab_t4_glb_studio.py"
+    glb_path = os.path.abspath(args.glb_studio)
+    if not os.path.exists(glb_path):
+        raise FileNotFoundError(f"GLB file not found: {glb_path}")
+    out_png = args.output
+    Path(out_png).parent.mkdir(parents=True, exist_ok=True)
+    cam_xyz = tuple(float(v.strip()) for v in args.camera_loc.split(","))
+    if len(cam_xyz) != 3:
+        raise ValueError(f"--camera-loc must be x,y,z (got {args.camera_loc!r})")
+
+    runner_code = f'''import json, os, time
+import bpy
+from mathutils import Vector
+
+t0 = time.perf_counter()
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.gltf(filepath={glb_path!r})
+
+mesh_objs = [o for o in bpy.data.objects if o.type == "MESH"]
+if not mesh_objs:
+    raise RuntimeError("No mesh objects imported from GLB")
+
+bpy.context.view_layer.update()
+corners = [o.matrix_world @ Vector(c) for o in mesh_objs for c in o.bound_box]
+xs = [c.x for c in corners]; ys = [c.y for c in corners]; zs = [c.z for c in corners]
+cx, cy = (min(xs) + max(xs)) / 2.0, (min(ys) + max(ys)) / 2.0
+extent = max(max(xs) - min(xs), max(ys) - min(ys), max(zs) - min(zs))
+scale = 1.4 / (extent if extent > 0 else 1.0)
+
+root = bpy.data.objects.new("StudioRoot", None)
+bpy.context.collection.objects.link(root)
+for o in mesh_objs:
+    if o.parent is None:
+        o.parent = root
+root.scale = (scale, scale, scale)
+root.location = (-cx * scale, -cy * scale, -min(zs) * scale)
+bpy.context.view_layer.update()
+
+for mat in bpy.data.materials:
+    if mat.node_tree:
+        for n in mat.node_tree.nodes:
+            if n.type == "BSDF_PRINCIPLED":
+                n.inputs["Roughness"].default_value = 0.62
+                if "Specular IOR Level" in n.inputs:
+                    n.inputs["Specular IOR Level"].default_value = 0.35
+
+bpy.ops.mesh.primitive_plane_add(size=18.0, location=(0.0, 0.0, 0.0))
+floor = bpy.context.active_object
+fmat = bpy.data.materials.new("StudioFloor")
+bsdf = fmat.node_tree.nodes.get("Principled BSDF")
+bsdf.inputs["Base Color"].default_value = (0.045, 0.048, 0.056, 1.0)
+bsdf.inputs["Roughness"].default_value = 0.42
+if "Specular IOR Level" in bsdf.inputs:
+    bsdf.inputs["Specular IOR Level"].default_value = 0.5
+floor.data.materials.append(fmat)
+
+world = bpy.data.worlds.new("StudioWorld")
+bpy.context.scene.world = world
+bg = world.node_tree.nodes.get("Background")
+bg.inputs["Color"].default_value = (0.032, 0.034, 0.042, 1.0)
+bg.inputs["Strength"].default_value = 0.55
+
+def add_area(name, loc, target, energy, size, color):
+    ld = bpy.data.lights.new(name, type="AREA")
+    ld.energy = energy; ld.size = size; ld.color = color
+    lo = bpy.data.objects.new(name, ld)
+    bpy.context.collection.objects.link(lo)
+    lo.location = loc
+    lo.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+
+z_mid = (max(zs) - min(zs)) * scale * 0.48
+add_area("Key", (2.4, -2.1, 2.8), (0.0, 0.0, z_mid), 165.0, 1.8, (1.0, 0.93, 0.85))
+add_area("Fill", (-2.6, -1.6, 1.9), (0.0, 0.0, z_mid), 55.0, 2.4, (0.82, 0.90, 1.0))
+add_area("Rim", (-0.8, 2.6, 2.3), (0.0, 0.0, z_mid), 110.0, 1.6, (1.0, 0.88, 0.72))
+
+cam_data = bpy.data.cameras.new("HeroCam")
+cam_data.lens = {args.lens}
+cam_obj = bpy.data.objects.new("HeroCam", cam_data)
+bpy.context.collection.objects.link(cam_obj)
+cam_loc = {cam_xyz!r}
+cam_tgt = (0.0, 0.0, z_mid * 0.92)
+cam_obj.location = cam_loc
+cam_obj.rotation_euler = (Vector(cam_tgt) - Vector(cam_loc)).to_track_quat("-Z", "Y").to_euler()
+bpy.context.scene.camera = cam_obj
+
+scene = bpy.context.scene
+scene.render.engine = "CYCLES"
+scene.cycles.device = "GPU"
+scene.cycles.samples = {args.samples}
+scene.cycles.use_denoising = True
+try:
+    scene.cycles.denoiser = "OPENIMAGEDENOISE"
+except Exception:
+    pass
+
+prefs = bpy.context.preferences.addons["cycles"].preferences
+chosen_backend = "CPU"
+active_devices = []
+for backend in ("OPTIX", "CUDA"):
+    try:
+        prefs.compute_device_type = backend
+        prefs.get_devices()
+        gpus = [d for d in prefs.devices if d.type == backend]
+        if gpus:
+            for d in prefs.devices:
+                d.use = (d.type == backend)
+            chosen_backend = backend
+            active_devices = [d.name for d in gpus]
+            break
+    except Exception:
+        pass
+if chosen_backend == "CPU":
+    scene.cycles.device = "CPU"
+
+scene.view_settings.view_transform = "AgX"
+try:
+    scene.view_settings.look = "AgX - Medium High Contrast"
+except Exception:
+    pass
+scene.render.resolution_x = {args.width}
+scene.render.resolution_y = {args.height}
+scene.render.resolution_percentage = 100
+scene.render.image_settings.file_format = "PNG"
+scene.render.filepath = {out_png!r}
+
+t_build = time.perf_counter()
+bpy.ops.render.render(write_still=True)
+t_end = time.perf_counter()
+
+result = {{
+    "gpu": {{"backend": chosen_backend, "devices": active_devices}},
+    "glb_studio": {glb_path!r},
+    "resolution": "{args.width}x{args.height}",
+    "samples": {args.samples},
+    "build_s": round(t_build - t0, 2),
+    "render_s": round(t_end - t_build, 2),
+    "total_s": round(t_end - t0, 2),
+    "size_kb": round(os.path.getsize({out_png!r}) / 1024.0, 1),
+    "output_path": {out_png!r},
+}}
+print("T4_STUDIO_JSON:" + json.dumps(result))
+'''
+    with open(runner_path, "w", encoding="utf-8") as f:
+        f.write(runner_code)
+
+    proc = subprocess.run(
+        [blender_bin, "--background", "--factory-startup", "--python", runner_path],
+        capture_output=True,
+        text=True,
+    )
+    for line in proc.stdout.splitlines():
+        if "T4_STUDIO_JSON:" in line or "Error" in line:
+            print(line)
+    if proc.returncode != 0:
+        print(proc.stderr[-2000:])
+        raise RuntimeError(f"Blender failed with exit code {proc.returncode}")
+
+    # Compress JPEG strictly in Colab host Python (PIL is not bundled in Blender's Python)
+    if args.jpeg_preview:
+        prev_kb = make_safe_jpeg_preview(out_png, args.jpeg_preview, max_width=1280, max_kb=180.0)
+        print(f"[Preview] Safe WebSocket JPEG saved: {args.jpeg_preview} ({prev_kb} KB)")
+
+
 def run_custom_script(blender_bin: str, args: argparse.Namespace) -> None:
     script_path = args.script or os.path.join(args.repo_dir, "designs", "smart_desk_v1", "render_luxury_v2.py")
     cmd = [
@@ -219,7 +386,7 @@ def run_custom_script(blender_bin: str, args: argparse.Namespace) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
-    do_render = args.render or args.quick_workstation or (args.script is not None) or (
+    do_render = args.render or args.quick_workstation or (args.glb_studio is not None) or (args.script is not None) or (
         not args.setup_blender and not args.sync_repo
     )
 
@@ -234,6 +401,8 @@ def main(argv: list[str] | None = None) -> int:
             raise FileNotFoundError(f"Blender binary not found at {blender_bin}. Run with --setup-blender first.")
         if args.quick_workstation:
             run_quick_workstation(blender_bin, args)
+        elif args.glb_studio is not None:
+            run_glb_studio(blender_bin, args)
         else:
             run_custom_script(blender_bin, args)
     return 0

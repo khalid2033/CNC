@@ -53,11 +53,15 @@
 - **Space Optimization & CAD Libraries (`.venv`):** `scipy` (HiGHS MILP), `pymoo` (NSGA-II multi-objective), `networkx` (adjacency/routing graphs), `rtree` (spatial clash/clearance index), `py3dbp` (3D bin/cabinet packing), `bd-warehouse` (`build123d` parametric fasteners & hardware), plus `tools\room-layout-optimizer` & `tools\layoutvlm` references.
 - **CNC Desks, Gaming Setups & Modular Storage (`tools\`):** `tools\opendesk`, `tools\standesk`, `tools\furniture-kit`, `tools\quackworks` (Underware / openGrid / Deskware / Multiconnect), `tools\blender-woodworking-addon`, `tools\awesome-open-hardware-furniture`.
 - **Cloud GPU Offload (Colab MCP — Free Tesla T4 15 GB VRAM):**
-  - `tools\colab-mcp` — Registered as `"colab"` (`tools\colab-mcp\.venv\Scripts\colab-mcp.exe`) via `.\scripts\setup_machine.ps1 -ConfigureMcp`. Pairs with `scripts\colab_hunyuan3d_t4.py` (free Image-to-3D via `Hunyuan3D-2mini-Turbo`, ~45s) and `scripts\colab_blender_t4.py` (remote Blender 5.2.3 LTS Cycles OPTIX rendering).
+  - `tools\colab-mcp` — Registered as `"colab"` (`tools\colab-mcp\.venv\Scripts\colab-mcp.exe`) in global or workspace MCP config. Pairs with `scripts\colab_hunyuan3d_t4.py` (AI Image-to-3D) and `scripts\colab_blender_t4.py` (remote Blender 5.2.3 LTS Cycles `OPTIX` rendering).
+  - **Adopted Hybrid Colab T4 Gold-Standard Workflow:**
+    1. **Cuttable Wood & Engineering Geometry:** Build locally in `build123d` -> exact `DXF` cut files for RDWorks + `STL/GLB` parts.
+    2. **Organic Props & Rapid Concepts (AI Image-to-3D):** Run `scripts\colab_hunyuan3d_t4.py --tier full --paint` on Colab T4 (`hunyuan3d-dit-v2-0` 1.1B @ `steps=35, octree=384, cfg=5.5`, padded 6% RGBA cutout -> isolated subprocess -> non-turbo `hunyuan3d-paint-v2-0`, `EulerAncestralDiscreteScheduler` 30 steps, clean RGBA-on-white ref by default without `delight`; inspect the 6-view `--sheet-preview` Quality Gate before transferring the `.glb`).
+    3. **Final Photorealistic Renders:** Combine CAD meshes + optional AI `.glb` props inside `scripts\colab_blender_t4.py` (`--quick-workstation` or `--glb-studio <file.glb>`, Blender 5.2.3 LTS Cycles `OPTIX` + OpenImageDenoise + `AgX - Medium High Contrast`, ~30s per 1280×800 @ 64 samples frame).
   - **Mandatory `colab-mcp` Guardrails:**
     1. Keep every `run_code_cell` stdout/display payload `< 350 KB` (use `<= 80 KB` JPEG previews or `<= 250,000`-char base64 gzip chunks) so `colab-mcp`'s `1 MiB` WebSocket limit never disconnects.
-    2. Keep single-cell runs `< 150s` (use background `subprocess.Popen` + 15s polling for multi-GB Hugging Face downloads) to avoid Antigravity's `180s` MCP call timeout.
-    3. Use streamed FP16 `safetensors.safe_open` submodule loading (`colab_hunyuan3d_t4.py`) to keep peak CPU RAM well under Colab Free's `12.7 GB` limit.
+    2. Keep single-cell runs `< 150s` (use background `subprocess.Popen` + 10–15s polling for multi-GB Hugging Face downloads, builds, and long inference runs) to avoid Antigravity's `180s` MCP call timeout.
+    3. Use streamed FP16 `safetensors.safe_open` / `assign=True` loading and subprocess isolation between Shape and Paint stages to stay well under Colab Free's `12.7 GB` RAM and `15 GB` VRAM limits.
 
 ## Starter Toolkit Commands
 1. **Generate Kerf Calibration Comb:**
@@ -70,7 +74,7 @@
    `.venv\Scripts\python.exe scripts\nest_fallback.py <input.dxf> -o <nested.dxf> --spacing 4.0`
 
 ## Multi-Machine Setup & Sync
-- **Bootstrap New Workstation:** `.\scripts\setup_machine.ps1` (creates `.venv`, installs pinned dependencies from `requirements-lock.txt`, restores `tools/` from `tools/manifest.json`, downloads PBR textures via `fetch_assets.ps1`, and generates local `config/environment.json`; add `-ConfigureMcp` to register Atelier MCP, or `-Minimal` on workshop laser PCs that only cut `exports/dxf/`).
+- **Bootstrap New Workstation:** `.\scripts\setup_machine.ps1` (creates `.venv`, installs pinned dependencies from `requirements-lock.txt`, restores `tools/` from `tools/manifest.json`, downloads PBR textures via `fetch_assets.ps1`, and generates local `config/environment.json`; add `-ConfigureMcp` to register MCP plugins, `-SkipBlender` on Colab-T4-only workstations to skip local Blender tools/textures, or `-Minimal` on workshop laser PCs that only cut `exports/dxf/`).
 - **Restore Heavy Assets / Regenerate `.blend`:** `.\scripts\fetch_assets.ps1` (downloads ambientCG 2K textures; pass `-RegenerateCad` / `-RegenerateBlend` to rebuild `.stl`/`.blend` locally).
 - **Daily Sync Between Machines:** `.\scripts\sync.ps1 pull` before starting work (auto-runs handoff check), and `.\scripts\sync.ps1 push -Message "..."` when finished (auto-updates `config/sync_state.json`, `SYNC_STATUS.md`, `README.md`, and acknowledges this machine).
 - **Session Handoff Check:** `.\scripts\check_machine_handoff.ps1 -AutoPull` (and `-Ack` after completing catch-up steps, or `-SetLabel "Name"` to name this PC locally).

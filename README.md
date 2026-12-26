@@ -63,18 +63,14 @@ Use `scripts/sync.ps1` to stay synchronized across machines without conflicts or
 <!-- SYNC_STATUS_START -->
 > **Auto-updated on push** — See [SYNC_STATUS.md](SYNC_STATUS.md) for full details and per-machine instructions.
 
-- **Last Update (UTC):** `2026-12-25T05:48:21Z` by `PC-639F` (`pc-639f76a5`)
-- **Latest Summary:** Add Hexogrove companions CAD/DXF/renders, 3D GLB desk exporter, and Colab T4 MCP pipelines
-- **Changed Areas (29 files):** Tools Manifest (tools/manifest.json), Environment Schema, CAD Source Scripts & Design Specs, Blender Scenes, Render Scripts & Textures, Production DXF Cut Files (RDWorks Ready), 2D / 3D Preview Renders (Git LFS), Antigravity Skills & Project Rules, Workspace Automation Scripts, Documentation & Repo Metadata
+- **Last Update (UTC):** `2026-12-26T22:06:10Z` by `PC-7C80` (`pc-7c80d29e`)
+- **Latest Summary:** Adopt hybrid Colab T4 workflow (Hunyuan3D-2 Full + Paint v2.0, Blender OPTIX studio) and fix setup_machine.ps1
+- **Changed Areas (4 files):** Antigravity Skills & Project Rules, Workspace Automation Scripts
 
 **Quick Catch-Up on Another Machine:**
 ```powershell
 # Run on start of session (auto-pulls and shows exact catch-up steps if this is another PC):
 .\scripts\check_machine_handoff.ps1 -AutoPull
-.\scripts\setup_machine.ps1 -SkipAssets
-.\scripts\setup_machine.ps1 -SkipTools -SkipAssets
-.\scripts\fetch_assets.ps1
-dir exports\dxf\*.dxf
 ```
 <!-- SYNC_STATUS_END -->
 
